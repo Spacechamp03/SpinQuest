@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinQuest — Live Wheel Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="app" id="app">
+
+  <!-- LOBBY SCREEN -->
+  <div class="screen active" id="screen-lobby">
+    <div class="lobby-container">
+      <div class="logo-wrap">
+        <div class="logo-icon">
+          <svg viewBox="0 0 60 60" fill="none"><circle cx="30" cy="30" r="28" stroke="currentColor" stroke-width="2.5"/><path d="M30 2 L30 30 L52 42" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="30" cy="30" r="5" fill="currentColor"/></svg>
+        </div>
+        <h1 class="logo-text">SpinQuest</h1>
+      </div>
+      <p class="lobby-tagline">Live multiplayer quiz wheel — the more you know, the more you spin.</p>
+
+      <div class="lobby-cards">
+        <div class="lobby-card host-card" id="btn-host">
+          <div class="card-icon">🎮</div>
+          <h2>Host a Game</h2>
+          <p>Create a room, add questions, and spin the wheel</p>
+          <div class="card-arrow">→</div>
+        </div>
+        <div class="lobby-card join-card" id="btn-join">
+          <div class="card-icon">🙋</div>
+          <h2>Join a Game</h2>
+          <p>Enter a room code and add your name to the wheel</p>
+          <div class="card-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="join-form hidden" id="join-form">
+        <div class="input-row">
+          <input type="text" id="join-code" placeholder="Room code (e.g. ABCD)" maxlength="6" class="code-input" autocomplete="off">
+          <input type="text" id="join-name" placeholder="Your name" maxlength="20" class="name-input" autocomplete="off">
+          <button class="btn-primary" id="btn-join-confirm">Join →</button>
+        </div>
+        <button class="btn-ghost" id="btn-back-lobby">← Back</button>
+      </div>
+
+      <div class="theme-toggle-wrap">
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+          <span class="sun">☀</span>
+          <span class="moon">☽</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOST SETUP SCREEN -->
+  <div class="screen" id="screen-setup">
+    <div class="setup-container">
+      <div class="setup-header">
+        <button class="btn-ghost back-btn" id="btn-back-setup">← Back</button>
+        <h2>Setup Game</h2>
+        <div class="room-badge">Room: <span id="room-code-display">----</span></div>
+      </div>
+
+      <div class="setup-tabs">
+        <button class="tab active" data-tab="questions">Questions</button>
+        <button class="tab" data-tab="prize">Prize</button>
+        <button class="tab" data-tab="players">Players</button>
+      </div>
+
+      <!-- QUESTIONS TAB -->
+      <div class="tab-content active" id="tab-questions">
+        <div class="question-builder">
+          <div class="qtype-selector">
+            <button class="qtype active" data-type="multiple">Multiple Choice</button>
+            <button class="qtype" data-type="truefalse">True / False</button>
+            <button class="qtype" data-type="poll">Poll</button>
+          </div>
+
+          <div class="q-form">
+            <textarea id="q-text" placeholder="Question text..." rows="2"></textarea>
+
+            <div id="q-options-wrap">
+              <div class="option-row"><span class="opt-label">A</span><input type="text" class="opt-input" placeholder="Option A" data-opt="0"><label class="correct-label"><input type="radio" name="correct" value="0"> Correct</label></div>
+              <div class="option-row"><span class="opt-label">B</span><input type="text" class="opt-input" placeholder="Option B" data-opt="1"><label class="correct-label"><input type="radio" name="correct" value="1"> Correct</label></div>
+              <div class="option-row"><span class="opt-label">C</span><input type="text" class="opt-input" placeholder="Option C" data-opt="2"><label class="correct-label"><input type="radio" name="correct" value="2"> Correct</label></div>
+              <div class="option-row"><span class="opt-label">D</span><input type="text" class="opt-input" placeholder="Option D" data-opt="3"><label class="correct-label"><input type="radio" name="correct" value="3"> Correct</label></div>
+            </div>
+
+            <div class="spin-weight-row">
+              <label>Bonus spins if correct:</label>
+              <select id="q-weight">
+                <option value="1">+1 entry</option>
+                <option value="2" selected>+2 entries</option>
+                <option value="3">+3 entries</option>
+              </select>
+            </div>
+
+            <button class="btn-primary" id="btn-add-question">Add Question</button>
+          </div>
+        </div>
+
+        <div class="question-list" id="question-list">
+          <div class="empty-state">No questions yet. Add one above!</div>
+        </div>
+      </div>
+
+      <!-- PRIZE TAB -->
+      <div class="tab-content" id="tab-prize">
+        <div class="prize-setup">
+          <div class="prize-drop-area" id="prize-drop">
+            <div class="drop-icon">🏆</div>
+            <p>Drop prize image here or click to upload</p>
+            <input type="file" id="prize-img-input" accept="image/*" style="display:none">
+          </div>
+          <img id="prize-preview" src="" alt="Prize" class="prize-preview hidden">
+          <input type="text" id="prize-title" placeholder="Prize title (e.g. Gift Card $50)" class="prize-title-input">
+          <textarea id="prize-desc" placeholder="Prize description..." rows="2" class="prize-desc-input"></textarea>
+        </div>
+      </div>
+
+      <!-- PLAYERS TAB -->
+      <div class="tab-content" id="tab-players">
+        <div class="share-section">
+          <p class="share-label">Share this link or code:</p>
+          <div class="share-link-box">
+            <span id="share-url"></span>
+            <button class="btn-copy" id="btn-copy-link">Copy</button>
+          </div>
+          <div class="qr-hint">Players join at <strong id="site-url-hint"></strong> with code <strong id="code-hint"></strong></div>
+        </div>
+        <div class="players-waiting" id="players-waiting">
+          <div class="empty-state">Waiting for players to join...</div>
+        </div>
+      </div>
+
+      <div class="setup-footer">
+        <button class="btn-launch" id="btn-launch-game">Launch Game 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN (Host) -->
+  <div class="screen" id="screen-game">
+    <div class="game-layout">
+      <div class="game-sidebar">
+        <div class="sidebar-header">
+          <div class="room-pill">Room: <span id="game-room-code"></span></div>
+        </div>
+        <div class="sidebar-players" id="sidebar-players"></div>
+        <div class="sidebar-actions">
+          <button class="btn-action" id="btn-next-question">Next Question ▶</button>
+          <button class="btn-action btn-spin-action" id="btn-do-spin">🎡 Spin Wheel!</button>
+          <button class="btn-action btn-prize-action hidden" id="btn-show-prize">🏆 Reveal Prize!</button>
+        </div>
+      </div>
+
+      <div class="game-main">
+        <div class="question-display hidden" id="question-display">
+          <div class="q-progress"><span id="q-num">Q1</span> of <span id="q-total">5</span></div>
+          <div class="q-text-display" id="q-text-display"></div>
+          <div class="q-options-display" id="q-options-display"></div>
+          <div class="q-timer-bar"><div class="q-timer-fill" id="q-timer-fill"></div></div>
+          <div class="answer-reveal hidden" id="answer-reveal"></div>
+          <div class="answer-stats" id="answer-stats"></div>
+        </div>
+
+        <div class="wheel-wrap" id="wheel-wrap">
+          <div class="wheel-pointer">▼</div>
+          <canvas id="wheelCanvas" width="420" height="420"></canvas>
+          <div class="wheel-center-dot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER SCREEN -->
+  <div class="screen" id="screen-player">
+    <div class="player-container">
+      <div class="player-header">
+        <div class="room-pill">Room: <span id="player-room-code"></span></div>
+        <div class="player-name-display">You: <span id="player-name-display"></span></div>
+      </div>
+      <div class="player-main" id="player-main">
+        <div class="waiting-screen">
+          <div class="spin-anim">🎡</div>
+          <h3>Waiting for host to start...</h3>
+          <div class="player-entries-info">Your wheel entries: <span id="player-entries" class="entries-count">1</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIZE REVEAL SCREEN -->
+  <div class="screen" id="screen-prize">
+    <div class="prize-reveal-container">
+      <div class="confetti-wrap" id="confetti-wrap"></div>
+      <div class="prize-winner-badge">🎉 Winner!</div>
+      <h1 class="winner-name" id="winner-name-display"></h1>
+      <div class="prize-card">
+        <img id="reveal-prize-img" src="" alt="Prize" class="reveal-prize-img hidden">
+        <h2 id="reveal-prize-title"></h2>
+        <p id="reveal-prize-desc"></p>
+      </div>
+      <button class="btn-primary btn-play-again" id="btn-play-again">Play Again 🔄</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
